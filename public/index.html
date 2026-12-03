@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>TechPulse — Smart Hardware, Software &amp; Network Diagnostics</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- AUTHENTICATION & 2-GROUP / 3-PROFILE GATE -->
+  <div id="auth-gate" class="auth-gate hidden">
+    <div class="auth-shell">
+      <div class="auth-brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#tpGrad)" />
+            <path d="M7 18h5l3-7 5 14 3-7h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs><linearGradient id="tpGrad" x1="0" y1="0" x2="36" y2="36"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div>
+          <h1>TechPulse Diagnostics</h1>
+          <p>Smart Hardware, Malware, Software &amp; Network Workbench</p>
+        </div>
+      </div>
+
+      <div class="auth-banner">
+        <span class="pulse-dot"></span>
+        <span id="auth-policy-note">All users &amp; company personnel must register. Company IT Personnel are cryptographically verified.</span>
+      </div>
+
+      <div class="auth-tabs" id="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login" id="tab-login">Sign In</button>
+        <button class="auth-tab" data-auth-tab="register" id="tab-register">Create Account</button>
+        <button class="auth-tab" data-auth-tab="verify" id="tab-verify">Verify IT Staff</button>
+      </div>
+
+      <!-- SIGN IN -->
+      <form id="login-form" class="auth-form">
+        <div class="group-pills" id="login-group-pills">
+          <button type="button" class="group-pill active" data-lgrp="any">Any Account</button>
+          <button type="button" class="group-pill" data-lgrp="personal">Personal User</button>
+          <button type="button" class="group-pill" data-lgrp="organization">Organization (Worker / IT)</button>
+        </div>
+        <label>Email, Badge ID, or Verification ID
+          <input type="text" id="login-identifier" placeholder="e.g. alex@company.com, TECH-001, or VER-..." required />
+        </label>
+        <label>Password
+          <input type="password" id="login-password" placeholder="Enter your password" required />
+        </label>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="open-companion-guest">Using a second device to check a dead laptop/phone? Enter Companion Code →</button>
+      </form>
+
+      <!-- SIGN UP (2 MAIN GROUPS -> 3 PROFILES) -->
+      <form id="register-form" class="auth-form hidden">
+        <span class="eyebrow">1. SELECT ACCOUNT TYPE</span>
+        <div class="profile-cards" id="reg-profile-cards">
+          <button type="button" class="profile-card active" data-grp="personal" data-prof="user">
+            <strong>Personal User</strong>
+            <span>Home PC &amp; phone self-checks</span>
+          </button>
+          <button type="button" class="profile-card" data-grp="organization" data-prof="worker">
+            <strong>Company Worker</strong>
+            <span>Staff inside an organization</span>
+          </button>
+          <button type="button" class="profile-card" data-grp="organization" data-prof="it_personnel">
+            <strong>IT Personnel</strong>
+            <span>Verified Company / Solo Tech</span>
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <label>Full Name
+            <input type="text" id="reg-name" placeholder="Full legal name" required />
+          </label>
+          <label>Email Address
+            <input type="email" id="reg-email" placeholder="name@domain.com" required />
+          </label>
+        </div>
+
+        <div id="reg-org-box" class="org-subbox hidden">
+          <div id="reg-it-mode-row" class="row-gap hidden" style="margin-bottom:8px;">
+            <button type="button" class="chip active-chip" data-orgmode="create" id="btn-orgmode-create">Create Organization / Solo Bench</button>
+            <button type="button" class="chip" data-orgmode="join" id="btn-orgmode-join">Join Existing Company</button>
+          </div>
+
+          <div id="reg-org-create" class="form-stack hidden">
+            <div class="grid-2">
+              <label>Company / School / Shop Name
+                <input type="text" id="reg-org-name" placeholder="e.g. Apex Hardware Repair" />
+              </label>
+              <label>Sector
+                <select id="reg-org-sector">
+                  <option value="Hardware Company">Hardware Company</option>
+                  <option value="Independent Repair">Independent IT Technician</option>
+                  <option value="School">School / Campus IT</option>
+                  <option value="Business">Business / Enterprise</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid-2">
+              <label>Company Org Code (optional)
+                <input type="text" id="reg-org-code-new" placeholder="Auto e.g. ORG-4A2B" />
+              </label>
+              <label>Allowed IT Email Domain (optional)
+                <input type="text" id="reg-org-domain" placeholder="e.g. apexhardware.com" />
+              </label>
+            </div>
+          </div>
+
+          <div id="reg-org-join" class="form-stack hidden">
+            <div class="grid-2">
+              <label>Company Organization Code
+                <input type="text" id="reg-org-code-join" placeholder="e.g. ORG-4A2B" />
+              </label>
+              <label id="reg-itkey-wrap" class="hidden">Company IT Verification Key
+                <input type="text" id="reg-it-key" placeholder="ITK-... (or leave blank for Admin approval)" />
+              </label>
+            </div>
+            <div class="muted" id="reg-org-join-hint">Workers need the Company Org Code. IT Personnel need the secret IT Verification Key (or wait for Org Admin approval).</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <label>Department / Label
+            <input type="text" id="reg-dept" placeholder="Optional" />
+          </label>
+          <label>Password (min 6 chars)
+            <input type="password" id="reg-password" minlength="6" placeholder="Create password" required />
+          </label>
+        </div>
+
+        <div id="register-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-lg" id="reg-submit-btn">Register &amp; Enter</button>
+      </form>
+
+      <!-- PUBLIC / WORKER IT PERSONNEL VERIFICATION CHECKER -->
+      <div id="verify-panel" class="auth-form hidden">
+        <p class="muted">Confirm whether someone is genuinely <strong>Verified IT Personnel</strong> under a registered company or organization.</p>
+        <div class="grid-2">
+          <label>Person's Name, Email, Badge, or VER-ID
+            <input type="text" id="pub-ver-q" placeholder="e.g. VER-A1B2C3 or tech@company.com" />
+          </label>
+          <label>Company Name or Org Code (optional)
+            <input type="text" id="pub-ver-org" placeholder="e.g. ORG-4A2B" />
+          </label>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-pub-verify">Check IT Verification Status</button>
+        <div id="pub-ver-results" class="stack-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECONDARY DEVICE COMPANION MODE -->
+  <div id="companion-guest-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">CROSS-DEVICE DEAD DEVICE BRIDGE</span>
+          <h3>Submit Dead Laptop / PC / Phone Telemetry</h3>
+        </div>
+        <button class="icon-btn" id="comp-guest-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="inline-form" style="grid-template-columns: 1fr auto;">
+          <label>Companion Link Code
+            <input type="text" id="comp-guest-code" placeholder="e.g. LINK-7F3A" />
+          </label>
+          <button type="button" class="btn btn-outline" id="comp-guest-load">Load Device Session</button>
+        </div>
+        <div id="comp-guest-info" class="muted" style="margin-bottom:10px;"></div>
+        <form id="comp-guest-form" class="form-stack hidden">
+          <div class="preset-chips" id="cg-presets">
+            <button type="button" class="chip" data-cg="5.0|0.08|No PD Negotiation|LED off|">Laptop Stuck 5V (No PD)</button>
+            <button type="button" class="chip" data-cg="20.0|1.60|Active Boot|Fans spin|External monitor works">Laptop Fans Spin, Black Screen</button>
+            <button type="button" class="chip" data-cg="20.0|0.25|Cycling|3 beeps / 2-3 RAM|No external video">Laptop Beep/LED Code</button>
+            <button type="button" class="chip" data-cg="5.0|0.02|No USB||">Phone 0.02A Zero Draw</button>
+            <button type="button" class="chip" data-cg="5.0|1.40|ADB / Active||">Phone Black Screen 1.4A</button>
+          </div>
+          <div class="grid-2">
+            <label>This Working Device Name
+              <input type="text" id="cg-from" placeholder="e.g. Bench Laptop / Repair Phone" required />
+            </label>
+            <label>USB / Boot Mode Detected
+              <input type="text" id="cg-mode" placeholder="e.g. Apple DFU, Qualcomm 9008, NVMe Dock, No USB" />
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Charger / USB-C PD Voltage (V)
+              <input type="number" step="0.01" id="cg-volts" placeholder="e.g. 5.0 or 20.0" />
+            </label>
+            <label>Charger / USB Current (A)
+              <input type="number" step="0.01" id="cg-amps" placeholder="e.g. 0.02 or 1.60" />
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Laptop LED Blink / Beep Code (optional)
+              <input type="text" id="cg-led" placeholder="e.g. 3 beeps, 2 amber 1 white, Caps 2 blinks" />
+            </label>
+            <label>External HDMI / Monitor Test (Laptop/PC)
+              <select id="cg-extmon">
+                <option value="">Not tested / N/A</option>
+                <option value="External monitor works">External monitor works</option>
+                <option value="External monitor has no signal">External monitor has no signal</option>
+              </select>
+            </label>
+          </div>
+          <label>Panic Log / Crash Text / Cloud Status
+            <textarea id="cg-panic" rows="3" placeholder="Paste .ips panic excerpt, Android last_kmsg, WHEA log, or Find My/Intune offline status..."></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Send Telemetry to Main Workbench</button>
+        </form>
+        <div id="comp-guest-result" class="results-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- DESKTOP SIDEBAR + MOBILE SLIDE-OUT DRAWER BACKDROP -->
+    <div id="mobile-nav-backdrop" class="mobile-backdrop hidden"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo sm">
+          <svg viewBox="0 0 36 36" width="30" height="30" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#tpGrad2)" />
+            <path d="M7 18h5l3-7 5 14 3-7h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs><linearGradient id="tpGrad2" x1="0" y1="0" x2="36" y2="36"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div class="sidebar-brand-text">
+          <strong>TechPulse</strong>
+          <span id="sidebar-workspace-label">Repair &amp; IT Suite</span>
+        </div>
+        <button class="icon-btn mobile-only" id="mobile-drawer-close" aria-label="Close menu">✕</button>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-view="dashboard" data-roles="user,worker,it_personnel"><span class="nav-ico">◈</span><span>Health Dashboard</span></button>
+        <button class="nav-item" data-view="hardware" data-roles="user,it_personnel"><span class="nav-ico">⚙</span><span>Hardware, GPU &amp; Cooling</span></button>
+        <button class="nav-item" data-view="companion" data-roles="user,worker,it_personnel"><span class="nav-ico">🔌</span><span>Dead Device Bridge</span></button>
+        <button class="nav-item" data-view="virus" data-roles="user,it_personnel"><span class="nav-ico">🛡</span><span>Virus &amp; Security</span></button>
+        <button class="nav-item" data-view="software" data-roles="user,worker,it_personnel"><span class="nav-ico">📦</span><span>Software &amp; Blockers</span></button>
+        <button class="nav-item" data-view="network" data-roles="user,worker,it_personnel"><span class="nav-ico">🌐</span><span>Network &amp; Lag Check</span></button>
+        <button class="nav-item" data-view="fleet" data-roles="worker,it_personnel"><span class="nav-ico">🏢</span><span id="nav-fleet-label">Company &amp; School IT</span></button>
+        <button class="nav-item" data-view="reports" data-roles="user,it_personnel"><span class="nav-ico">📋</span><span>Reports &amp; History</span></button>
+        <button class="nav-item" data-view="personnel" data-roles="worker,it_personnel"><span class="nav-ico">🪪</span><span id="nav-pers-label">IT Verification &amp; Staff</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="live-chip">
+          <span class="pulse-dot green"></span>
+          <span id="sidebar-host-label">Host Connected</span>
+        </div>
+        <button class="btn btn-ghost btn-sm full-w desktop-only" id="open-cmd-btn">Quick Jump <kbd>Ctrl+K</kbd></button>
+        <button class="btn btn-outline btn-sm full-w mobile-only" id="mobile-signout-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="mobile-menu-btn" aria-label="Open navigation menu">☰</button>
+          <button class="btn btn-outline btn-sm back-btn hidden" id="btn-back-dashboard" title="Back to Dashboard">← Dashboard</button>
+          <div class="topbar-titles">
+            <h2 id="view-title">System Health Dashboard</h2>
+            <span class="topbar-sub" id="view-subtitle">Real-time health, alerts &amp; 1-click smart diagnostics</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="telemetry-pill" title="Live host CPU &amp; Memory">
+            <span class="pulse-dot cyan"></span>
+            <span>CPU <strong id="top-cpu">--%</strong></span>
+            <span class="sep">·</span>
+            <span>RAM <strong id="top-ram">--%</strong></span>
+          </div>
+
+          <button class="icon-btn" id="theme-toggle" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">◐</button>
+
+          <button class="icon-btn notif-btn" id="notif-toggle" title="Notifications" aria-label="Notifications">
+            🔔
+            <span class="badge-count hidden" id="notif-badge">0</span>
+          </button>
+
+          <div class="user-pill" id="user-pill">
+            <div class="avatar" id="user-avatar">T</div>
+            <div class="user-meta">
+              <strong id="user-name">Account</strong>
+              <span id="user-role">Role</span>
+            </div>
+            <button class="btn btn-ghost btn-xs desktop-only" id="logout-btn">Sign out</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div id="pending-it-banner" class="auth-banner hidden" style="border-color: var(--warn); margin-bottom: 14px;">
+          <span class="pill pill-warning">Pending IT Verification</span>
+          <span>Your account is waiting for verification from a Company Org Admin. Until verified, you have Company Worker tools only.</span>
+        </div>
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view active">
+          <div class="hero-strip">
+            <div class="hero-gauge-card card">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 140 140">
+                  <circle class="gauge-bg" cx="70" cy="70" r="56" />
+                  <circle class="gauge-arc" id="dash-gauge-arc" cx="70" cy="70" r="56" stroke-dasharray="351.86" stroke-dashoffset="351.86" />
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-num" id="dash-health-score">--</span>
+                  <span class="gauge-label" id="dash-health-status">Ready</span>
+                </div>
+              </div>
+              <div class="hero-info">
+                <span class="eyebrow" id="dash-profile-eyebrow">ACTIVE WORKSTATION</span>
+                <h3 id="dash-host-name">Detecting workstation...</h3>
+                <p class="muted" id="dash-host-spec">Collecting CPU, RAM, and OS metadata...</p>
+                <div class="hero-actions">
+                  <button class="btn btn-primary" id="btn-full-scan">
+                    <span class="btn-spinner hidden" id="full-scan-spin"></span>
+                    Run Full Smart Scan
+                  </button>
+                  <button class="btn btn-outline" id="btn-quick-lag">Is Network Causing Lag?</button>
+                  <button class="btn btn-outline" data-jump="companion">Dead Device Bridge</button>
+                </div>
+                <div id="scan-beam-wrap" class="scan-beam-wrap hidden">
+                  <div class="scan-beam-track"><div class="scan-beam-bar"></div></div>
+                  <span>Scanning Hardware, GPU, Cooling, Malware, Software &amp; Network Lag...</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card live-spark-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">REAL-TIME TELEMETRY</span>
+                  <h4>Live CPU &amp; Memory Pulse</h4>
+                </div>
+                <span class="tag-live"><span class="pulse-dot green"></span>Live</span>
+              </div>
+              <svg id="live-sparkline" viewBox="0 0 320 96" class="sparkline-svg" preserveAspectRatio="none">
+                <polyline id="spark-cpu" fill="none" stroke="#2563eb" stroke-width="2.4" points="" />
+                <polyline id="spark-ram" fill="none" stroke="#06b6d4" stroke-width="2.2" stroke-dasharray="4 3" points="" />
+              </svg>
+              <div class="spark-legend">
+                <span><i class="dot blue"></i> CPU: <strong id="spark-cpu-val">--%</strong></span>
+                <span><i class="dot cyan"></i> RAM: <strong id="spark-ram-val">--%</strong> (<span id="spark-ram-gb">--</span>)</span>
+                <span>Uptime: <strong id="spark-uptime">--</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="card kpi-card"><span class="kpi-label">Active Health Alerts</span><strong class="kpi-value" id="kpi-alerts">0</strong><span class="kpi-sub">Maintenance &amp; security flags</span></div>
+            <div class="card kpi-card"><span class="kpi-label">Tracked Devices</span><strong class="kpi-value" id="kpi-devices">0</strong><span class="kpi-sub">Computers &amp; phones</span></div>
+            <div class="card kpi-card"><span class="kpi-label">Diagnostics Run</span><strong class="kpi-value" id="kpi-scans">0</strong><span class="kpi-sub">Saved diagnostic logs</span></div>
+            <div class="card kpi-card"><span class="kpi-label">Open IT Tickets</span><strong class="kpi-value" id="kpi-tickets">0</strong><span class="kpi-sub">Repair &amp; support queue</span></div>
+          </div>
+
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-head">
+                <div><h4>Maintenance &amp; Health Alerts</h4><span class="muted">Real issues across hardware, cooling, GPU, security &amp; network</span></div>
+                <select id="alert-filter" class="select-sm"><option value="Open">Open &amp; Acknowledged</option><option value="All">All</option><option value="Resolved">Resolved</option></select>
+              </div>
+              <div id="alerts-list" class="stack-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div><h4>Latest Diagnostic Findings</h4><span class="muted" id="latest-diag-meta">Run a scan to inspect system components</span></div>
+              </div>
+              <div id="latest-findings-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. HARDWARE, GPU & COOLING VIEW -->
+        <section id="view-hardware" class="view">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">LOCAL HARDWARE · GPU · COOLING · NIC</span>
+                  <h3>Detect Broken Hardware &amp; Thermal Faults</h3>
+                </div>
+                <button class="btn btn-primary" id="btn-hw-scan">Run Hardware Probe</button>
+              </div>
+              <p class="muted">Inspects Storage SMART health, GPU status &amp; TDR driver crashes, Cooling thermal zones &amp; CPU throttling, Network Adapters (packet errors/drops), RAM, Battery, and Device Manager PnP error codes.</p>
+              <div id="hw-results" class="results-box"><div class="empty-state">Click <strong>Run Hardware Probe</strong> to inspect GPU, Cooling, Storage, NICs &amp; PnP hardware.</div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">BENCH TRIAGE · PC &amp; PHONE</span>
+                  <h3>Symptom &amp; Boot-Code Fault Analyzer</h3>
+                </div>
+              </div>
+              <form id="symptom-form" class="form-stack">
+                <div class="grid-2">
+                  <label>Device Type<select id="sym-category"><option value="Phone">Smartphone (Android / iPhone)</option><option value="Computer">Computer / Laptop</option></select></label>
+                  <label>Device Model<input type="text" id="sym-name" placeholder="e.g. iPhone 14 Pro / HP ProBook" /></label>
+                </div>
+                <label>Error / BSOD / Beep Code<input type="text" id="sym-code" placeholder="e.g. WHEA_UNCORRECTABLE_ERROR, Error 4013, 3 beeps" /></label>
+                <div class="preset-chips" id="sym-presets">
+                  <button type="button" class="chip" data-sym="Phone|iPhone Error 4013|4013|stuck on logo boot loop">iPhone 4013 / Boot Loop</button>
+                  <button type="button" class="chip" data-sym="Phone|Android Not Charging||not charging slow charge battery drain">Phone Not Charging</button>
+                  <button type="button" class="chip" data-sym="Computer|BSOD WHEA|WHEA_UNCORRECTABLE_ERROR|overheat shuts down under load">PC Cooling / WHEA</button>
+                  <button type="button" class="chip" data-sym="Computer|GPU TDR|VIDEO_TDR_FAILURE|artifact flicker code 43">GPU Failure / TDR</button>
+                </div>
+                <label>Observed Symptoms<textarea id="sym-notes" rows="3" placeholder="Overheating, fan loud, screen artifacts, liquid spill, no power..."></textarea></label>
+                <button type="submit" class="btn btn-primary">Diagnose Fault</button>
+              </form>
+              <div id="sym-results" class="results-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. DEAD / SWITCHED-OFF DEVICE COMPANION BRIDGE -->
+        <section id="view-companion" class="view">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">METHOD 1 · CONNECT DEVICE OR DRIVE TO THIS PC</span>
+                  <h3>Live USB Device &amp; Drive Dock Detection</h3>
+                </div>
+                <button class="btn btn-primary" id="btn-usb-probe">Scan USB for Dead Device / Drive</button>
+              </div>
+              <p class="muted">Connect a switched-off laptop's SSD/NVMe in a USB dock, a Mac in DFU mode, or a black-screen phone via USB cable. Detects external USB drives, Apple DFU/Recovery, Qualcomm 9008 EDL, MediaTek Preloader, and ADB/Fastboot.</p>
+              <div id="usb-probe-results" class="results-box"><div class="empty-state">Plug in the dead phone, Mac DFU, or laptop SSD USB dock and click <strong>Scan USB for Dead Device / Drive</strong>.</div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">METHOD 2 · USE ANOTHER WORKING DEVICE</span>
+                  <h3>Cross-Device Companion Link (Laptop, PC &amp; Phone)</h3>
+                </div>
+              </div>
+              <p class="muted">Create a Companion Link Code so you can use <strong>another working phone or laptop</strong> to log USB-C PD / charger volts &amp; amps, laptop blink/beep codes, external monitor tests, or panic logs for a switched-off laptop or phone.</p>
+              <form id="companion-create-form" class="form-stack">
+                <div class="grid-3">
+                  <label>Device Type
+                    <select id="comp-cat">
+                      <option value="Laptop">Laptop / MacBook</option>
+                      <option value="Phone">Smartphone</option>
+                      <option value="Computer">Desktop PC</option>
+                    </select>
+                  </label>
+                  <label>Model<input type="text" id="comp-model" placeholder="e.g. Dell XPS 15 / iPhone 13" required /></label>
+                  <label>OS / Platform
+                    <select id="comp-plat">
+                      <option value="Windows Laptop">Windows Laptop</option>
+                      <option value="MacBook">MacBook</option>
+                      <option value="Android">Android</option>
+                      <option value="iOS">iPhone (iOS)</option>
+                      <option value="Desktop PC">Desktop PC</option>
+                    </select>
+                  </label>
+                </div>
+                <label>Initial State<input type="text" id="comp-sym" placeholder="e.g. Switched off, black screen, or fans spin with no display" /></label>
+                <button type="submit" class="btn btn-primary">Generate Companion Link Code</button>
+              </form>
+              <div id="companion-sessions-list" class="stack-list compact-top"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. VIRUS & SECURITY VIEW -->
+        <section id="view-virus" class="view">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div><span class="eyebrow">LIVE MALWARE &amp; INTRUSION SCAN</span><h3>Virus, Persistence &amp; Threat Scanner</h3></div>
+                <button class="btn btn-primary" id="btn-virus-scan">Run Security Scan</button>
+              </div>
+              <p class="muted">Inspects Defender shield, threat detections, Temp-folder executables, Registry Run keys, hosts file hijacks &amp; backdoor ports.</p>
+              <div id="virus-results" class="results-box"><div class="empty-state">Click <strong>Run Security Scan</strong> to check for threats.</div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">FILE HASH &amp; BEHAVIOR CHECK</span><h3>Suspicious File &amp; Malware Inspector</h3></div></div>
+              <form id="file-inspect-form" class="form-stack">
+                <label>Local File Path (SHA-256 &amp; Masquerade Check)<input type="text" id="inspect-path" placeholder="e.g. C:\Users\HomePC\Downloads\file.exe" /></label>
+                <div class="checkbox-grid" id="malware-symptoms">
+                  <label class="chk"><input type="checkbox" value="popup browser hijack redirect" /> Browser hijacks / popups</label>
+                  <label class="chk"><input type="checkbox" value="battery drain overheat idle mobile data spike" /> Phone battery drain / data spike</label>
+                  <label class="chk"><input type="checkbox" value="antivirus disabled task manager disabled" /> AV or Task Manager blocked</label>
+                  <label class="chk"><input type="checkbox" value="encrypted ransom extension changed" /> Files encrypted / ransom note</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Inspect File &amp; Indicators</button>
+              </form>
+              <div id="file-inspect-results" class="results-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. SOFTWARE & APP BLOCKER VIEW -->
+        <section id="view-software" class="view">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">WHY WON'T THIS APP INSTALL OR RUN?</span><h3>App Compatibility &amp; Blocker Analyzer</h3></div></div>
+              <form id="blocker-form" class="form-stack">
+                <div class="grid-2">
+                  <label>App / Package Name<input type="text" id="blk-app" placeholder="e.g. AutoCAD / LabClient" required /></label>
+                  <label>Platform<select id="blk-platform"><option value="Windows">Windows</option><option value="Android">Android</option><option value="iOS">iOS</option><option value="macOS">macOS</option></select></label>
+                </div>
+                <label>Error Code or Message<input type="text" id="blk-error" placeholder="e.g. 0x80070643, Error 1603, VCRUNTIME140.dll missing" /></label>
+                <div class="preset-chips" id="blk-presets">
+                  <button type="button" class="chip" data-blk="Windows|0x80070643 / Error 1603 fatal error during installation">MSI 1603</button>
+                  <button type="button" class="chip" data-blk="Windows|VCRUNTIME140.dll missing / 0xc000007b">Missing VC++</button>
+                  <button type="button" class="chip" data-blk="Windows|SmartScreen / blocked by group policy AppLocker">SmartScreen / Policy</button>
+                  <button type="button" class="chip" data-blk="Android|There was a problem parsing the package / NO_MATCHING_ABIS">Android Parse/ABI</button>
+                  <button type="button" class="chip" data-blk="iOS|Unable to verify app integrity could not be verified">iOS Verify Error</button>
+                </div>
+                <div class="grid-3">
+                  <label>Min RAM (GB)<input type="number" id="blk-ram" min="0" placeholder="8" /></label>
+                  <label>Min Disk (GB)<input type="number" id="blk-disk" min="0" placeholder="15" /></label>
+                  <label>Port<input type="number" id="blk-port" min="1" max="65535" placeholder="8080" /></label>
+                </div>
+                <label>Local Installer Path (optional)<input type="text" id="blk-path" placeholder="C:\Users\...\setup.msi" /></label>
+                <button type="submit" class="btn btn-primary">Analyze Blocker</button>
+              </form>
+              <div id="blocker-results" class="results-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">LOCAL RUNTIME &amp; INSTALLER HEALTH</span><h3>System Software Audit</h3></div><button class="btn btn-primary" id="btn-sw-scan">Audit Local Software</button></div>
+              <p class="muted">Checks Windows Installer (<code>msiserver</code>), pending reboot locks, installed .NET / Visual C++ / WebView2 runtimes, and recent Application crash logs.</p>
+              <div id="sw-results" class="results-box"><div class="empty-state">Click <strong>Audit Local Software</strong> to check runtimes, reboot locks &amp; crash logs.</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. NETWORK & SYSTEM LAG DETECTOR VIEW -->
+        <section id="view-network" class="view">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">LAG CAUSE VERDICT</span>
+                  <h3>Is the Network Causing System Lag or Freezes?</h3>
+                </div>
+              </div>
+              <p class="muted">Measures Gateway &amp; ISP jitter, packet loss, Wi-Fi signal %, and NIC hardware errors vs. local CPU, RAM &amp; Disk Queue saturation to tell you clearly whether the network or local hardware is causing lag.</p>
+              <form id="lag-form" class="inline-form" style="grid-template-columns: 1fr auto;">
+                <label>Reference Host<input type="text" id="lag-host" value="1.1.1.1" required /></label>
+                <button type="submit" class="btn btn-primary" id="btn-lag-scan">Detect Lag Cause</button>
+              </form>
+              <div id="lag-results" class="results-box"><div class="empty-state">Click <strong>Detect Lag Cause</strong> to isolate network vs. hardware bottlenecks.</div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">ADVANCED NETWORK DIAGNOSTICS</span><h3>Adapters, DNS, Ping, Ports &amp; TLS</h3></div></div>
+              <form id="network-form" class="form-stack">
+                <div class="grid-2">
+                  <label>Target Host / IP<input type="text" id="net-host" value="1.1.1.1" required /></label>
+                  <label>TCP Ports<input type="text" id="net-ports" value="80,443,53,22,3389" /></label>
+                </div>
+                <label class="chk-inline"><input type="checkbox" id="net-trace" /> Include Traceroute (8 hops)</label>
+                <button type="submit" class="btn btn-primary" id="btn-net-scan">Run Network Probe</button>
+              </form>
+              <div id="net-results" class="results-box"><div class="empty-state">Run probe to inspect local network adapters, DNS latency, port states &amp; TLS expiry.</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ORGANIZATION / COMPANY & SCHOOL IT VIEW -->
+        <section id="view-fleet" class="view">
+          <div id="org-credentials-banner" class="card hidden" style="margin-bottom:16px; border-left: 4px solid var(--primary);"></div>
+          <div class="grid-2">
+            <div class="card" id="fleet-devices-card">
+              <div class="card-head"><div><span class="eyebrow">ORGANIZATION ASSETS</span><h4>Enrolled Computers &amp; Phones</h4></div></div>
+              <form id="device-form" class="form-stack">
+                <div class="grid-2">
+                  <label>Device Name<input type="text" id="dev-name" placeholder="e.g. LabPC-14 or Staff-iPhone" required /></label>
+                  <label>Type<select id="dev-type"><option value="Computer">Computer</option><option value="Laptop">Laptop</option><option value="Phone">Phone</option><option value="Server">Server</option></select></label>
+                </div>
+                <div class="grid-2">
+                  <label>OS / Firmware<input type="text" id="dev-os" placeholder="Windows 11 / Android 15" /></label>
+                  <label>Location / Station<input type="text" id="dev-loc" placeholder="Room 204 / Bench 1" /></label>
+                </div>
+                <button type="submit" class="btn btn-primary">Enroll Endpoint</button>
+              </form>
+              <div id="devices-list" class="stack-list compact-top"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">SUPPORT &amp; REPAIR QUEUE</span><h4 id="ticket-card-title">IT Repair Tickets</h4></div></div>
+              <form id="ticket-form" class="form-stack">
+                <label>Issue / Repair Summary<input type="text" id="tkt-title" placeholder="e.g. Wi-Fi adapter dropping on Lab-03" required /></label>
+                <div class="grid-2">
+                  <label>Device<select id="tkt-device"><option value="">General Bench</option></select></label>
+                  <label>Priority<select id="tkt-priority"><option value="Medium">Medium</option><option value="High">High</option><option value="Critical">Critical</option><option value="Low">Low</option></select></label>
+                </div>
+                <label>Details<textarea id="tkt-desc" rows="2" placeholder="Describe the problem..."></textarea></label>
+                <button type="submit" class="btn btn-primary">Submit IT Ticket</button>
+              </form>
+              <div id="tickets-list" class="stack-list compact-top"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. REPORTS & HISTORY VIEW -->
+        <section id="view-reports" class="view">
+          <div class="card">
+            <div class="card-head">
+              <div><span class="eyebrow">AUDIT TRAIL &amp; EXPORTS</span><h3>Troubleshooting History &amp; Diagnostic Reports</h3></div>
+              <div class="row-gap">
+                <input type="search" id="report-search" class="input-sm" placeholder="Filter reports..." />
+                <select id="report-cat-filter" class="select-sm">
+                  <option value="All">All Categories</option>
+                  <option value="Full Scan">Full Scan</option>
+                  <option value="Hardware">Hardware</option>
+                  <option value="Dead Device Bridge">Dead Device Bridge</option>
+                  <option value="Lag & Network">Lag &amp; Network</option>
+                  <option value="Virus & Security">Virus &amp; Security</option>
+                  <option value="Software Blocker">Software Blocker</option>
+                  <option value="Network">Network</option>
+                </select>
+              </div>
+            </div>
+            <div id="reports-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- 9. PERSONNEL & IT VERIFICATION VIEW -->
+        <section id="view-personnel" class="view">
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-head"><div><span class="eyebrow">VERIFY COMPANY IT IDENTITY</span><h3>Verify Whether Someone Is Real Company IT</h3></div></div>
+              <p class="muted">Enter a name, email, badge ID, or <code>VER-...</code> ID to verify if that person is officially registered &amp; verified IT personnel under a company.</p>
+              <div class="inline-form" style="grid-template-columns: 1fr 1fr auto; margin-top:10px;">
+                <label>Name / Email / VER-ID<input type="text" id="inapp-ver-q" placeholder="e.g. VER-..." /></label>
+                <label>Company / Org Code<input type="text" id="inapp-ver-org" placeholder="Optional" /></label>
+                <button type="button" class="btn btn-primary" id="btn-inapp-verify">Verify</button>
+              </div>
+              <div id="inapp-ver-results" class="stack-list compact-top"></div>
+
+              <h4 style="margin:18px 0 8px;">Organization Directory &amp; Approvals</h4>
+              <div id="personnel-list" class="stack-list"></div>
+            </div>
+
+            <div class="card" id="admin-add-staff-card">
+              <div class="card-head"><div><span class="eyebrow">REGISTER VERIFIED STAFF</span><h4>Add Verified IT Personnel or Worker</h4></div></div>
+              <form id="admin-register-form" class="form-stack">
+                <label>Full Name<input type="text" id="adm-reg-name" required /></label>
+                <label>Work Email<input type="email" id="adm-reg-email" required /></label>
+                <div class="grid-2">
+                  <label>Account Type<select id="adm-reg-prof"><option value="it_personnel">Verified IT Personnel</option><option value="worker">Company Worker</option></select></label>
+                  <label>Password<input type="password" id="adm-reg-password" minlength="6" required /></label>
+                </div>
+                <div id="adm-reg-msg" class="muted"></div>
+                <button type="submit" class="btn btn-primary">Register Staff Member</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ANDROID & iOS MOBILE BOTTOM TAB BAR -->
+      <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <button class="mb-tab active" data-view="dashboard" data-roles="user,worker,it_personnel"><span class="mb-ico">◈</span><span>Home</span></button>
+        <button class="mb-tab" data-view="companion" data-roles="user,worker,it_personnel"><span class="mb-ico">🔌</span><span>Dead Dev</span></button>
+        <button class="mb-tab" data-view="network" data-roles="user,worker,it_personnel"><span class="mb-ico">🌐</span><span>Lag/Net</span></button>
+        <button class="mb-tab" data-view="software" data-roles="user,worker,it_personnel"><span class="mb-ico">📦</span><span>Apps</span></button>
+        <button class="mb-tab" id="mb-more-btn"><span class="mb-ico">☰</span><span>More</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER IN-APP NOTIFICATIONS DRAWER -->
+  <aside id="notif-drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <div><h4>In-App Notifications</h4><span class="muted" id="notif-unread-text">0 unread</span></div>
+      <div class="row-gap"><button class="btn btn-ghost btn-xs" id="notif-mark-all">Mark all read</button><button class="icon-btn" id="notif-close" aria-label="Close">✕</button></div>
+    </div>
+    <div id="notif-list" class="drawer-body"></div>
+  </aside>
+
+  <!-- REPORT DETAIL MODAL -->
+  <div id="report-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow" id="modal-report-cat">REPORT</span><h3 id="modal-report-title">Details</h3></div><button class="icon-btn" id="modal-close" aria-label="Close">✕</button></div>
+      <div id="modal-report-body" class="modal-body"></div>
+      <div class="modal-foot" id="modal-report-foot"></div>
+    </div>
+  </div>
+
+  <!-- QUICK COMMAND PALETTE -->
+  <div id="cmd-modal" class="modal hidden">
+    <div class="modal-card cmd-card">
+      <input type="text" id="cmd-input" class="cmd-input" placeholder="Jump to module or run check (e.g. 'lag', 'phone', 'gpu', 'verify')..." />
+      <div id="cmd-list" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

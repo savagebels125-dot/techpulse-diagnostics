@@ -1,0 +1,16 @@
+{
+  "name": "TechPulse Diagnostics",
+  "short_name": "TechPulse",
+  "description": "Smart Hardware, Malware, Software & Network Troubleshooting Workbench",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

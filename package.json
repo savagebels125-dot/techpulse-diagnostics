@@ -1,0 +1,12 @@
+{
+  "name": "techpulse-diagnostics",
+  "version": "1.0.0",
+  "description": "Smart hardware, software, virus, and network troubleshooting platform for repair technicians and Business/School IT management.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
