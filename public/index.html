@@ -59,87 +59,100 @@
         <button type="button" class="btn btn-ghost btn-sm" id="open-companion-guest">Using a second device to check a dead laptop/phone? Enter Companion Code →</button>
       </form>
 
-      <!-- SIGN UP (2 MAIN GROUPS -> 3 PROFILES) -->
+      <!-- SIGN UP (2-STEP FLOW: 1. ACCOUNT TYPE -> 2. DETAILS) -->
       <form id="register-form" class="auth-form hidden">
-        <span class="eyebrow">1. SELECT ACCOUNT TYPE</span>
-        <div class="profile-cards" id="reg-profile-cards">
-          <button type="button" class="profile-card active" data-grp="personal" data-prof="user">
-            <strong>Personal User</strong>
-            <span>Home PC &amp; phone self-checks</span>
-          </button>
-          <button type="button" class="profile-card" data-grp="organization" data-prof="worker">
-            <strong>Company Worker</strong>
-            <span>Staff inside an organization</span>
-          </button>
-          <button type="button" class="profile-card" data-grp="organization" data-prof="it_personnel">
-            <strong>IT Personnel</strong>
-            <span>Verified Company / Solo Tech</span>
-          </button>
+        <div id="reg-step-1" class="form-stack">
+          <span class="eyebrow">STEP 1 OF 2 · WHO ARE YOU?</span>
+          <div class="profile-cards" id="reg-profile-cards">
+            <button type="button" class="profile-card active" data-grp="personal" data-prof="user">
+              <strong>Personal User</strong>
+              <span>Home PC &amp; phone self-checks</span>
+            </button>
+            <button type="button" class="profile-card" data-grp="organization" data-prof="worker">
+              <strong>Company Worker</strong>
+              <span>Staff inside an organization</span>
+            </button>
+            <button type="button" class="profile-card" data-grp="organization" data-prof="it_personnel">
+              <strong>IT Personnel</strong>
+              <span>Verified Company / Solo Tech</span>
+            </button>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" id="reg-next-btn">Continue →</button>
         </div>
 
-        <div class="grid-2">
-          <label>Full Name
-            <input type="text" id="reg-name" placeholder="Full legal name" required />
-          </label>
-          <label>Email Address
-            <input type="email" id="reg-email" placeholder="name@domain.com" required />
-          </label>
-        </div>
-
-        <div id="reg-org-box" class="org-subbox hidden">
-          <div id="reg-it-mode-row" class="row-gap hidden" style="margin-bottom:8px;">
-            <button type="button" class="chip active-chip" data-orgmode="create" id="btn-orgmode-create">Create Organization / Solo Bench</button>
-            <button type="button" class="chip" data-orgmode="join" id="btn-orgmode-join">Join Existing Company</button>
+        <div id="reg-step-2" class="form-stack hidden">
+          <div class="row-between">
+            <button type="button" class="btn btn-ghost btn-xs" id="reg-back-btn">← Change Account Type</button>
+            <span class="pill pill-info" id="reg-chosen-badge">Personal User</span>
           </div>
 
-          <div id="reg-org-create" class="form-stack hidden">
-            <div class="grid-2">
-              <label>Company / School / Shop Name
-                <input type="text" id="reg-org-name" placeholder="e.g. Apex Hardware Repair" />
-              </label>
-              <label>Sector
-                <select id="reg-org-sector">
-                  <option value="Hardware Company">Hardware Company</option>
-                  <option value="Independent Repair">Independent IT Technician</option>
-                  <option value="School">School / Campus IT</option>
-                  <option value="Business">Business / Enterprise</option>
-                </select>
-              </label>
+          <div class="grid-2">
+            <label>Full Name
+              <input type="text" id="reg-name" placeholder="Full legal name" required />
+            </label>
+            <label>Email Address
+              <input type="email" id="reg-email" placeholder="name@domain.com" required />
+            </label>
+          </div>
+
+          <div id="reg-org-box" class="org-subbox hidden">
+            <div id="reg-it-mode-row" class="row-gap hidden" style="margin-bottom:8px;">
+              <button type="button" class="chip active-chip" data-orgmode="create" id="btn-orgmode-create">Create Organization / Solo Bench</button>
+              <button type="button" class="chip" data-orgmode="join" id="btn-orgmode-join">Join Existing Company</button>
             </div>
-            <div class="grid-2">
-              <label>Company Org Code (optional)
-                <input type="text" id="reg-org-code-new" placeholder="Auto e.g. ORG-4A2B" />
-              </label>
-              <label>Allowed IT Email Domain (optional)
-                <input type="text" id="reg-org-domain" placeholder="e.g. apexhardware.com" />
-              </label>
+
+            <div id="reg-org-create" class="form-stack hidden">
+              <div class="grid-2">
+                <label>Company / School / Shop Name
+                  <input type="text" id="reg-org-name" placeholder="e.g. Apex Hardware Repair" />
+                </label>
+                <label>Sector
+                  <select id="reg-org-sector">
+                    <option value="Hardware Company">Hardware Company</option>
+                    <option value="Independent Repair">Independent IT Technician</option>
+                    <option value="School">School / Campus IT</option>
+                    <option value="Business">Business / Enterprise</option>
+                  </select>
+                </label>
+              </div>
+              <details class="adv-details">
+                <summary>Optional: Custom Org Code &amp; Email Domain</summary>
+                <div class="grid-2" style="margin-top:8px;">
+                  <label>Company Org Code
+                    <input type="text" id="reg-org-code-new" placeholder="Auto e.g. ORG-4A2B" />
+                  </label>
+                  <label>Allowed IT Email Domain
+                    <input type="text" id="reg-org-domain" placeholder="e.g. apexhardware.com" />
+                  </label>
+                </div>
+              </details>
+            </div>
+
+            <div id="reg-org-join" class="form-stack hidden">
+              <div class="grid-2">
+                <label>Company Organization Code
+                  <input type="text" id="reg-org-code-join" placeholder="e.g. ORG-4A2B" />
+                </label>
+                <label id="reg-itkey-wrap" class="hidden">Company IT Verification Key
+                  <input type="text" id="reg-it-key" placeholder="ITK-... (or leave blank for Admin approval)" />
+                </label>
+              </div>
+              <div class="muted" id="reg-org-join-hint">Workers need the Company Org Code. IT Personnel need the secret IT Verification Key (or wait for Org Admin approval).</div>
             </div>
           </div>
 
-          <div id="reg-org-join" class="form-stack hidden">
-            <div class="grid-2">
-              <label>Company Organization Code
-                <input type="text" id="reg-org-code-join" placeholder="e.g. ORG-4A2B" />
-              </label>
-              <label id="reg-itkey-wrap" class="hidden">Company IT Verification Key
-                <input type="text" id="reg-it-key" placeholder="ITK-... (or leave blank for Admin approval)" />
-              </label>
-            </div>
-            <div class="muted" id="reg-org-join-hint">Workers need the Company Org Code. IT Personnel need the secret IT Verification Key (or wait for Org Admin approval).</div>
+          <div class="grid-2">
+            <label>Department / Label (optional)
+              <input type="text" id="reg-dept" placeholder="Optional" />
+            </label>
+            <label>Password (min 6 chars)
+              <input type="password" id="reg-password" minlength="6" placeholder="Create password" required />
+            </label>
           </div>
-        </div>
 
-        <div class="grid-2">
-          <label>Department / Label
-            <input type="text" id="reg-dept" placeholder="Optional" />
-          </label>
-          <label>Password (min 6 chars)
-            <input type="password" id="reg-password" minlength="6" placeholder="Create password" required />
-          </label>
+          <div id="register-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-lg" id="reg-submit-btn">Register &amp; Enter</button>
         </div>
-
-        <div id="register-error" class="form-error hidden"></div>
-        <button type="submit" class="btn btn-primary btn-lg" id="reg-submit-btn">Register &amp; Enter</button>
       </form>
 
       <!-- PUBLIC / WORKER IT PERSONNEL VERIFICATION CHECKER -->
@@ -201,21 +214,26 @@
               <input type="number" step="0.01" id="cg-amps" placeholder="e.g. 0.02 or 1.60" />
             </label>
           </div>
-          <div class="grid-2">
-            <label>Laptop LED Blink / Beep Code (optional)
-              <input type="text" id="cg-led" placeholder="e.g. 3 beeps, 2 amber 1 white, Caps 2 blinks" />
-            </label>
-            <label>External HDMI / Monitor Test (Laptop/PC)
-              <select id="cg-extmon">
-                <option value="">Not tested / N/A</option>
-                <option value="External monitor works">External monitor works</option>
-                <option value="External monitor has no signal">External monitor has no signal</option>
-              </select>
-            </label>
-          </div>
-          <label>Panic Log / Crash Text / Cloud Status
-            <textarea id="cg-panic" rows="3" placeholder="Paste .ips panic excerpt, Android last_kmsg, WHEA log, or Find My/Intune offline status..."></textarea>
-          </label>
+          <details class="adv-details">
+            <summary>Advanced: Blink/Beep Codes, External Monitor &amp; Panic Logs</summary>
+            <div class="form-stack" style="margin-top:8px;">
+              <div class="grid-2">
+                <label>Laptop LED Blink / Beep Code (optional)
+                  <input type="text" id="cg-led" placeholder="e.g. 3 beeps, 2 amber 1 white, Caps 2 blinks" />
+                </label>
+                <label>External HDMI / Monitor Test (Laptop/PC)
+                  <select id="cg-extmon">
+                    <option value="">Not tested / N/A</option>
+                    <option value="External monitor works">External monitor works</option>
+                    <option value="External monitor has no signal">External monitor has no signal</option>
+                  </select>
+                </label>
+              </div>
+              <label>Panic Log / Crash Text / Cloud Status
+                <textarea id="cg-panic" rows="3" placeholder="Paste .ips panic excerpt, Android last_kmsg, WHEA log, or Find My/Intune offline status..."></textarea>
+              </label>
+            </div>
+          </details>
           <button type="submit" class="btn btn-primary">Send Telemetry to Main Workbench</button>
         </form>
         <div id="comp-guest-result" class="results-box"></div>
@@ -523,12 +541,17 @@
                   <button type="button" class="chip" data-blk="Android|There was a problem parsing the package / NO_MATCHING_ABIS">Android Parse/ABI</button>
                   <button type="button" class="chip" data-blk="iOS|Unable to verify app integrity could not be verified">iOS Verify Error</button>
                 </div>
-                <div class="grid-3">
-                  <label>Min RAM (GB)<input type="number" id="blk-ram" min="0" placeholder="8" /></label>
-                  <label>Min Disk (GB)<input type="number" id="blk-disk" min="0" placeholder="15" /></label>
-                  <label>Port<input type="number" id="blk-port" min="1" max="65535" placeholder="8080" /></label>
-                </div>
-                <label>Local Installer Path (optional)<input type="text" id="blk-path" placeholder="C:\Users\...\setup.msi" /></label>
+                <details class="adv-details">
+                  <summary>Advanced: Check RAM, Disk Space, Port &amp; Installer Path</summary>
+                  <div class="form-stack" style="margin-top:8px;">
+                    <div class="grid-3">
+                      <label>Min RAM (GB)<input type="number" id="blk-ram" min="0" placeholder="8" /></label>
+                      <label>Min Disk (GB)<input type="number" id="blk-disk" min="0" placeholder="15" /></label>
+                      <label>Port<input type="number" id="blk-port" min="1" max="65535" placeholder="8080" /></label>
+                    </div>
+                    <label>Local Installer Path (optional)<input type="text" id="blk-path" placeholder="C:\Users\...\setup.msi" /></label>
+                  </div>
+                </details>
                 <button type="submit" class="btn btn-primary">Analyze Blocker</button>
               </form>
               <div id="blocker-results" class="results-box"></div>
@@ -562,11 +585,14 @@
             <div class="card">
               <div class="card-head"><div><span class="eyebrow">ADVANCED NETWORK DIAGNOSTICS</span><h3>Adapters, DNS, Ping, Ports &amp; TLS</h3></div></div>
               <form id="network-form" class="form-stack">
-                <div class="grid-2">
-                  <label>Target Host / IP<input type="text" id="net-host" value="1.1.1.1" required /></label>
-                  <label>TCP Ports<input type="text" id="net-ports" value="80,443,53,22,3389" /></label>
-                </div>
-                <label class="chk-inline"><input type="checkbox" id="net-trace" /> Include Traceroute (8 hops)</label>
+                <label>Target Website / IP<input type="text" id="net-host" value="1.1.1.1" required /></label>
+                <details class="adv-details">
+                  <summary>Advanced: Custom Ports &amp; Traceroute</summary>
+                  <div class="form-stack" style="margin-top:8px;">
+                    <label>TCP Ports<input type="text" id="net-ports" value="80,443,53,22,3389" /></label>
+                    <label class="chk-inline"><input type="checkbox" id="net-trace" /> Include Traceroute (8 hops)</label>
+                  </div>
+                </details>
                 <button type="submit" class="btn btn-primary" id="btn-net-scan">Run Network Probe</button>
               </form>
               <div id="net-results" class="results-box"><div class="empty-state">Run probe to inspect local network adapters, DNS latency, port states &amp; TLS expiry.</div></div>

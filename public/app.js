@@ -96,11 +96,18 @@
   }
 
   // ---- Auth & 2-Group / 3-Profile Setup ----
+  function setRegisterStep(step) {
+    $('reg-step-1').classList.toggle('hidden', step !== 1);
+    $('reg-step-2').classList.toggle('hidden', step !== 2);
+    $('register-error').classList.add('hidden');
+  }
+
   function syncRegisterFormUI() {
     const isOrg = state.regGroup === 'organization';
     const isIT = state.regProfile === 'it_personnel';
     $('reg-org-box').classList.toggle('hidden', !isOrg);
     $('reg-it-mode-row').classList.toggle('hidden', !(isOrg && isIT));
+    $('reg-chosen-badge').textContent = !isOrg ? 'Personal User' : isIT ? 'IT Personnel (Organization)' : 'Company Worker';
 
     if (!isOrg) {
       $('reg-org-create').classList.add('hidden');
@@ -110,7 +117,6 @@
     }
 
     if (!isIT) {
-      // Company Worker always joins an existing Organization via Org Code
       $('reg-org-create').classList.add('hidden');
       $('reg-org-join').classList.remove('hidden');
       $('reg-itkey-wrap').classList.add('hidden');
@@ -159,6 +165,7 @@
     $('verify-panel').classList.toggle('hidden', tab !== 'verify');
     $('login-error').classList.add('hidden');
     $('register-error').classList.add('hidden');
+    if (tab === 'register') setRegisterStep(1);
   }
 
   function renderVerificationMatches(containerId, data) {
@@ -201,6 +208,12 @@
         syncRegisterFormUI();
       });
     });
+
+    $('reg-next-btn').addEventListener('click', () => {
+      syncRegisterFormUI();
+      setRegisterStep(2);
+    });
+    $('reg-back-btn').addEventListener('click', () => setRegisterStep(1));
 
     document.querySelectorAll('[data-orgmode]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -367,6 +380,36 @@
       const allowed = (btn.dataset.roles || '').split(',');
       btn.classList.toggle('hidden', !allowed.includes(prof));
     });
+
+    // Plain-English labels for Personal Users & Company Workers; full technical labels for Verified IT
+    const isProIT = prof === 'it_personnel';
+    const setNavText = (view, label) => {
+      const el = document.querySelector(`#nav-list .nav-item[data-view="${view}"] span:last-child`);
+      if (el) el.textContent = label;
+    };
+    if (!isProIT) {
+      setNavText('hardware', 'PC Parts & Cooling');
+      setNavText('companion', 'Fix Off / Black-Screen Device');
+      setNavText('virus', 'Virus & Safety Check');
+      setNavText('software', "Why Won't App Open?");
+      setNavText('network', 'Wi-Fi & Lag Check');
+      VIEW_META.hardware = ['PC Parts & Cooling', 'Check storage, graphics, fans & overheating'];
+      VIEW_META.companion = ['Fix Off / Black-Screen Device', 'Check a dead laptop or phone using another device'];
+      VIEW_META.virus = ['Virus & Safety Check', 'Scan for malware, suspicious apps & browser hijacks'];
+      VIEW_META.software = ["Why Won't App Open?", 'Find out why an app fails to install or launch'];
+      VIEW_META.network = ['Wi-Fi & Lag Check', 'Check if slow internet is freezing your device'];
+    } else {
+      setNavText('hardware', 'Hardware, GPU & Cooling');
+      setNavText('companion', 'Dead Device Bridge');
+      setNavText('virus', 'Virus & Security');
+      setNavText('software', 'Software & Blockers');
+      setNavText('network', 'Network & Lag Check');
+      VIEW_META.hardware = ['Hardware, GPU & Cooling', 'Storage SMART, GPU TDR, thermal zones, network adapters & fault triage'];
+      VIEW_META.companion = ['Dead / Switched-Off Device Bridge', 'Diagnose a powered-off laptop, desktop, or phone via USB/drive dock or another device'];
+      VIEW_META.virus = ['Virus & Security Shield', 'Active threat detection, persistence keys & file integrity check'];
+      VIEW_META.software = ['Software & App Blocker Lab', 'Diagnose why apps fail to install or run & audit local runtimes'];
+      VIEW_META.network = ['Network & Lag Diagnostics', 'Detect whether the network is causing system lag, plus DNS/Ping/Ports/TLS'];
+    }
 
     if (prof === 'worker') {
       $('nav-fleet-label').textContent = 'Report Issue to IT';
